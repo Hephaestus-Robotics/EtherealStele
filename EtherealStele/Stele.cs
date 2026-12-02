@@ -5,6 +5,9 @@ using Nethereum.ABI.FunctionEncoding.Attributes;
 
 namespace EtherealStele
 {
+    /// <summary>
+    /// This is a test summary.
+    /// </summary>
     public class Stele
     {
     }
