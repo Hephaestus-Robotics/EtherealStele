@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Numerics;
-using Nethereum.Signer;
+using System;
 
 namespace EtherealStele;
 
+/// <summary>Creates and checks device bindings.</summary>
 public static class DeviceBindings
 {
     /// <summary>
@@ -11,9 +12,9 @@ public static class DeviceBindings
     /// All leaves must name the same device.
     /// </summary>
     public static IReadOnlyList<DeviceBinding> Bind(
-        IReadOnlyList<BindingLeaf> leaves, BigInteger chainId, EthECKey owner)
+        IReadOnlyList<BindingLeaf> leaves, BigInteger chainId, IOwnerSigner owner)
     {
-        //
+        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -23,6 +24,6 @@ public static class DeviceBindings
     /// </summary>
     public static VerificationFailure Verify(DeviceBinding binding, BigInteger chainId, string expectedOwner)
     {
-        //
+        throw new NotImplementedException();
     }
 }

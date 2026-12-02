@@ -1,19 +1,23 @@
-﻿using Nethereum.Web3;
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EtherealStele;
 
-public sealed class LicenseVerifier
+/// <summary>Verifies ownership and device binding for a license.</summary>
+public sealed class LicenseVerifier : ILicenseVerifier
 {
-    /// <param name="web3">Connected to the chain the licenses live on.</param>
-    public LicenseVerifier(IWeb3 web3)
+    /// <summary>Creates a verifier using the license contract on the configured chain.</summary>
+    public LicenseVerifier(IChainClient chain, ILicenseContract contract)
     {
-        //
+        ArgumentNullException.ThrowIfNull(chain);
+        ArgumentNullException.ThrowIfNull(contract);
     }
 
     /// <summary>Creates a fresh, short-lived device challenge for a token.</summary>
     public DeviceChallenge CreateChallenge(LicenseRef license)
     {
-        //
+        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -29,6 +33,6 @@ public sealed class LicenseVerifier
         Signed<DeviceChallenge> challengeResponse,
         CancellationToken cancellationToken = default)
     {
-        //
+        throw new NotImplementedException();
     }
 }

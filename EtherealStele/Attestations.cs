@@ -1,5 +1,4 @@
 ﻿using System;
-using Nethereum.Signer;
 
 namespace EtherealStele;
 
@@ -13,8 +12,8 @@ public class Attestations
 
     /// <summary>Signs an attestation for <paramref name="binding"/> valid for <paramref name="lifetime"/>.</summary>
     public static Signed<BindingAttestation> Issue(
-        DeviceBinding binding, string owner, EthECKey keyD, TimeSpan lifetime)
+        DeviceBinding binding, string owner, ISteleSigner keyD, TimeSpan lifetime)
     {
-        //
+        throw new NotImplementedException();
     }
 }
