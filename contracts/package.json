@@ -1,0 +1,11 @@
+{
+  "name": "ethereal-stele-contracts",
+  "private": true,
+  "scripts": {
+    "build": "solcjs --abi --bin --base-path . --include-path node_modules -o artifacts EtherealSteleLicense.sol"
+  },
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "solc": "0.8.30"
+  }
+}

@@ -247,9 +247,9 @@ Only these need to exist for the proof of concept. The rest of the [API surface]
 | Exceptions | `SteleException`, `ChainUnavailableException`, `SignatureInvalidException`, `AssetDecryptionException` |
 
 ### Day 1: Foundation and API freeze
-- [ ] Choose target framework (`net8.0` recommended)
-- [ ] Proof-of-concept value types, records, enums, and interfaces with XML doc comments
-- [ ] `EtherealSteleLicense.sol`: ERC-721 + AccessControl, product registry (kind, content-key hash), `MINTER_ROLE` mint, `tokenURI`
+- [x] Choose target framework (`net10.0` recommended)
+- [x] Proof-of-concept value types, records, enums, and interfaces with XML doc comments
+- [x] `EtherealSteleLicense.sol`: ERC-721 + AccessControl, product registry (kind, content-key hash), `MINTER_ROLE` mint, `tokenURI`
 - [ ] Anvil script: start chain, fund accounts, deploy contract
 - [ ] Generate C# bindings with the Nethereum code generator
 - [ ] Freeze the interfaces so Minter, Wallet, and Checker can start
