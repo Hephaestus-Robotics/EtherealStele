@@ -250,9 +250,20 @@ Only these need to exist for the proof of concept. The rest of the [API surface]
 - [x] Choose target framework (`net10.0` recommended)
 - [x] Proof-of-concept value types, records, enums, and interfaces with XML doc comments
 - [x] `EtherealSteleLicense.sol`: ERC-721 + AccessControl, product registry (kind, content-key hash), `MINTER_ROLE` mint, `tokenURI`
-- [ ] Anvil script: start chain, fund accounts, deploy contract
+- [x] Anvil script: start chain, fund accounts, deploy contract
 - [ ] Generate C# bindings with the Nethereum code generator
 - [ ] Freeze the interfaces so Minter, Wallet, and Checker can start
+
+To deploy locally, install Node.js and Foundry (`anvil` and `cast` on your PATH), then run from the repository root:
+
+```bash
+npm --prefix contracts ci
+bash contracts/anvil.sh
+```
+
+The script starts a fresh chain at `http://127.0.0.1:8545` (chain ID `31337`) with two pre-funded development accounts and prints the deployed contract address. Press Ctrl+C to stop it. Set `ANVIL_PORT` if the default port is taken.
+
+Run `bash contracts/anvil.sh --smoke` to deploy, register a sample product, mint a license, verify its owner and metadata URI, and stop the node.
 
 ### Day 2: Chain, keys, and minting
 - [ ] `ChainClient` with chain-ID guard; `LicenseContract`
