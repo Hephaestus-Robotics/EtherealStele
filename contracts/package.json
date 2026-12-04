@@ -2,10 +2,12 @@
   "name": "ethereal-stele-contracts",
   "private": true,
   "scripts": {
-    "build": "solcjs --abi --bin --base-path . --include-path node_modules -o artifacts EtherealSteleLicense.sol"
+    "build": "solcjs --abi --bin --base-path . --include-path node_modules -o artifacts EtherealSteleLicense.sol",
+    "generate-bindings": "npm run build && node generate-bindings.cjs"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "5.4.0",
-    "solc": "0.8.30"
+    "solc": "0.8.30",
+    "nethereum-codegen": "3.0.4"
   }
 }
