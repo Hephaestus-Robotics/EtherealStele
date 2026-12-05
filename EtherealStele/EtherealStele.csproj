@@ -6,6 +6,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="EtherealStele.AnvilSmoke" />
+    </ItemGroup>
+
+    <ItemGroup>
       <PackageReference Include="Nethereum.ABI" Version="7.1.0" />
       <PackageReference Include="Nethereum.Signer" Version="7.1.0" />
       <PackageReference Include="Nethereum.Signer.EIP712" Version="7.1.0" />
