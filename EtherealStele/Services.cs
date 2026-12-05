@@ -80,6 +80,10 @@ public interface IDelegateKeyStore
 /// <summary>Issues and verifies owner authorization for delegate keys.</summary>
 public interface IDelegationService
 {
+    /// <summary>Creates a delegation for the supplied addresses, public key, and validity window.</summary>
+    Delegation Create(EthAddress owner, EthAddress delegateAddress, ReadOnlyMemory<byte> delegatePublicKey,
+        DateTimeOffset issuedAt, DateTimeOffset expiresAt);
+
     /// <summary>Signs a delegation with the owner key.</summary>
     Signed<Delegation> Sign(Delegation delegation, BigInteger chainId, IOwnerSigner owner);
 

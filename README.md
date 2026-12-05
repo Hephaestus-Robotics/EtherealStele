@@ -296,7 +296,7 @@ With local Anvil running, run `dotnet run --project contracts/smoke` to deploy a
 
 ### Day 3: Delegation and binding
 
-- [ ] `DelegationService`: create, sign, verify
+- [x] `DelegationService`: create, sign, verify
 - [ ] `StandardMerkleTree`, checked against at least one test vector from `@openzeppelin/merkle-tree`
 - [ ] `DeviceBindingService`: batch bind with one owner confirmation
 - [ ] `AttestationIssuer`: 24-hour attestations
