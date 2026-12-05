@@ -150,7 +150,8 @@ public interface IContentKeyWrapper
 public interface IAssetPackager
 {
     /// <summary>Encrypts the supplied ZIP payload using the product's content key.</summary>
-    AssetContainer Package(ProductId productId, ReadOnlyMemory<byte> zipPayload, ReadOnlyMemory<byte> contentKey);
+    AssetContainer Package(BigInteger chainId, EthAddress contract, ProductId productId,
+        ReadOnlyMemory<byte> zipPayload, ReadOnlyMemory<byte> contentKey);
 }
 
 /// <summary>Authenticates and decrypts an asset container.</summary>

@@ -252,7 +252,23 @@ Only these need to exist for the proof of concept. The rest of the [API surface]
 - [x] `EtherealSteleLicense.sol`: ERC-721 + AccessControl, product registry (kind, content-key hash), `MINTER_ROLE` mint, `tokenURI`
 - [x] Anvil script: start chain, fund accounts, deploy contract
 - [x] Generate C# bindings with the Nethereum code generator
-- [ ] Freeze the interfaces so Minter, Wallet, and Checker can start
+- [x] Freeze the interfaces so Minter, Wallet, and Checker can start
+
+### Day 1 API freeze
+
+Use the interfaces in `EtherealStele/Services.cs` as the app-facing API for the proof of concept. Exchange the library's C# models across app boundaries. The generated Nethereum bindings are internal to the library.
+
+| App | API to build against |
+|---|---|
+| Minter | `ILicenseContract.RegisterProductAsync`, `ILicenseIssuer`, `ICertificateRenderer`, `IAssetPackager`, and `IContentKeyWrapper.Wrap`. Use the local Anvil script for deployment during development. |
+| Wallet | `ILicenseQuery`, `IOwnerSigner`, `IDelegateKeyStore`, `IDelegationService`, `IDeviceBindingService`, `IAttestationIssuer`, and `IContentKeyWrapper.Unwrap`. |
+| Checker | `ILicenseVerifier` for the NFT flow and `IAssetDecryptor` for assets after verification. Use `TokenVerifier` for a product explicitly configured for signed-token verification. |
+
+The proof of concept also includes `EtherealStele.Core.TokenIssuer` and `TokenVerifier` for off-chain signed licenses. Checker selects the verification flow from the product's configuration. A signed token checks issuer, software ID, and expiry. It does not prove current NFT ownership or device binding and cannot substitute for NFT verification when that flow is required.
+
+The NFT API uses `Signed<T>` for signed messages. Asset containers identify their product by chain ID, contract address, and product ID. Some services are still stubs. Their implementation belongs to the later milestones below.
+
+### Local contract development
 
 To deploy locally, install Node.js and Foundry (`anvil` and `cast` on your PATH), then run from the repository root:
 

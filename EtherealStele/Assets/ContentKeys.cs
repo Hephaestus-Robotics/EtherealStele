@@ -1,22 +1,23 @@
-﻿using Nethereum.Signer;
+﻿using System;
+using Nethereum.Signer;
 
 namespace EtherealStele;
 
 /// <summary>
 /// Content key generation, commitment, and ECIES wrapping to key D.
 /// </summary>
-public static class ContentKeys
+internal static class ContentKeys
 {
     /// <summary>A new random 256-bit key.</summary>
     public static byte[] Generate()
     {
-        //
+        throw new NotImplementedException();
     }
 
     /// <summary>keccak256 of the key.  This is what the contract stores.</summary>
     public static byte[] Hash(byte[] contentKey)
     {
-        //
+        throw new NotImplementedException();
     }
 
     /// <summary>
@@ -25,12 +26,12 @@ public static class ContentKeys
     /// </summary>
     public static byte[] Wrap(byte[] contentKey, byte[] recipientPublicKey)
     {
-        //
+        throw new NotImplementedException();
     }
 
-    /// <summary>Decrypts a wrapped key with key D. Checker side.</summary>
+    /// <summary>Decrypts a wrapped key with key D. Wallet side.</summary>
     public static byte[] Unwrap(byte[] envelope, EthECKey keyD)
     {
-        //
+        throw new NotImplementedException();
     }
 }
