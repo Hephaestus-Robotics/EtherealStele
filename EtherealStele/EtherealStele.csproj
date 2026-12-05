@@ -12,4 +12,10 @@
       <PackageReference Include="Nethereum.Web3" Version="7.1.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Assets\" />
+      <Folder Include="Messages\" />
+      <Folder Include="Proofs\" />
+    </ItemGroup>
+
 </Project>
