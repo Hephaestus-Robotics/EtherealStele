@@ -1,20 +1,203 @@
+<!--
+  Minter/Views/MainWindow.axaml
+  Developer tool: define a product, package an asset (if any), deploy its license contract, mint.
+
+  Order matters: an Asset product's content-key hash is stored in the contract at deploy time,
+  so the asset has to be packaged before Deploy is enabled.
+
+  MainWindowBinder members this view expects (CommunityToolkit: [ObservableProperty] / [RelayCommand]):
+    Connection : RpcUrl, ChainId, KeystorePath, KeystorePassword, DeveloperAddress, IsConnected, ConnectCommand
+    Product    : ProductName, ProductSymbol, ProductKinds (IReadOnlyList<ProductKind>), SelectedKind, IsAssetProduct
+    Asset      : ZipPath, ContainerPath, ContentKeyHash, BrowseZipCommand, PackageAssetCommand
+    Deploy     : ContractAddress, IsDeployed, DeployCommand (CanExecute: connected, and packaged if Asset)
+    Mint       : RecipientAddress, RecipientDelegateKey, MintCommand, MintedTokens (ObservableCollection<MintedTokenBinder>)
+    Status     : StatusMessage, IsBusy
+  MintedTokenBinder: TokenId, Owner, TransactionHash, WrappedKeyPath, HasWrappedKey
+-->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Minter.Binders"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="960" d:DesignHeight="680"
         x:Class="Minter.Views.MainWindow"
         x:DataType="vm:MainWindowBinder"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Minter">
+        Width="960" Height="680" MinWidth="720" MinHeight="520"
+        Title="Ethereal Stele · Minter">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowBinder/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Grid.form > :is(Control)">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+    </Window.Styles>
 
+    <DockPanel>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Padding="12,6"
+                Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+            <DockPanel>
+                <ProgressBar DockPanel.Dock="Right" Width="120" IsIndeterminate="True"
+                             IsVisible="{Binding IsBusy}"/>
+                <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Chain connection (local Anvil for the proof of concept) -->
+        <Border DockPanel.Dock="Top" Padding="16,12"
+                Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+            <Grid ColumnDefinitions="Auto,2*,Auto,80,Auto,2*,Auto,*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Grid.Column="0" Classes="label" Text="RPC"/>
+                <TextBox   Grid.Column="1" Text="{Binding RpcUrl}" Watermark="http://127.0.0.1:8545"/>
+                <TextBlock Grid.Column="2" Classes="label" Text="Chain ID" Margin="16,0,12,0"/>
+                <TextBox   Grid.Column="3" Text="{Binding ChainId}" Watermark="31337"/>
+                <TextBlock Grid.Column="4" Classes="label" Text="Keystore" Margin="16,0,12,0"/>
+                <TextBox   Grid.Column="5" Text="{Binding KeystorePath}" Watermark="developer keystore file"/>
+                <TextBlock Grid.Column="6" Classes="label" Text="Password" Margin="16,0,12,0"/>
+                <TextBox   Grid.Column="7" Text="{Binding KeystorePassword}" PasswordChar="•"/>
+                <Button    Grid.Column="8" Content="Connect" Margin="12,0,0,0"
+                           Command="{Binding ConnectCommand}"/>
+
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="9" Orientation="Horizontal" Margin="0,8,0,0"
+                            IsVisible="{Binding IsConnected}">
+                    <TextBlock Classes="label" Text="Developer"/>
+                    <SelectableTextBlock Classes="mono" Text="{Binding DeveloperAddress}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Margin="8" IsEnabled="{Binding IsConnected}">
+
+            <!-- ============ 1. Product ============ -->
+            <TabItem Header="1 · Product">
+                <ScrollViewer>
+                    <StackPanel Margin="16" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Product"/>
+                            <Grid Classes="form" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto">
+                                <TextBlock Grid.Row="0" Classes="label" Text="Name"/>
+                                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding ProductName}"
+                                           Watermark="My Program"/>
+                                <TextBlock Grid.Row="1" Classes="label" Text="Symbol"/>
+                                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding ProductSymbol}"
+                                           Watermark="MYPRG" MaxLength="11"/>
+                                <TextBlock Grid.Row="2" Classes="label" Text="Kind"/>
+                                <ComboBox  Grid.Row="2" Grid.Column="1" MinWidth="200"
+                                           ItemsSource="{Binding ProductKinds}"
+                                           SelectedItem="{Binding SelectedKind}"/>
+                            </Grid>
+                            <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0"
+                                       Text="License: the program checks for the token before it runs. Asset: a zip of content is encrypted and the token unlocks it."/>
+                        </StackPanel>
+
+                        <!-- Only for Asset products -->
+                        <StackPanel IsVisible="{Binding IsAssetProduct}">
+                            <TextBlock Classes="section" Text="Asset content"/>
+                            <Grid Classes="form" ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                <TextBlock Grid.Row="0" Classes="label" Text="Content zip"/>
+                                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding ZipPath}" IsReadOnly="True"/>
+                                <Button    Grid.Row="0" Grid.Column="2" Content="Browse…" Margin="8,4,0,4"
+                                           Command="{Binding BrowseZipCommand}"/>
+
+                                <Button    Grid.Row="1" Grid.Column="1" Content="Generate key and package"
+                                           Command="{Binding PackageAssetCommand}"/>
+
+                                <TextBlock Grid.Row="2" Classes="label" Text="Container"/>
+                                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                                                     Classes="mono" Text="{Binding ContainerPath}"/>
+
+                                <TextBlock Grid.Row="3" Classes="label" Text="Key hash"/>
+                                <SelectableTextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2"
+                                                     Classes="mono" Text="{Binding ContentKeyHash}"
+                                                     TextWrapping="Wrap"/>
+                            </Grid>
+                            <!-- The content key itself is never shown or logged; only its hash. -->
+                        </StackPanel>
+
+                        <StackPanel>
+                            <TextBlock Classes="section" Text="Deploy"/>
+                            <Grid Classes="form" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto">
+                                <Button    Grid.Row="0" Grid.Column="1" Content="Deploy license contract"
+                                           Classes="accent" Command="{Binding DeployCommand}"/>
+                                <TextBlock Grid.Row="1" Classes="label" Text="Contract"
+                                           IsVisible="{Binding IsDeployed}"/>
+                                <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="mono"
+                                                     Text="{Binding ContractAddress}"
+                                                     IsVisible="{Binding IsDeployed}"/>
+                            </Grid>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ 2. Mint ============ -->
+            <TabItem Header="2 · Mint" IsEnabled="{Binding IsDeployed}">
+                <DockPanel Margin="16">
+
+                    <StackPanel DockPanel.Dock="Top" MaxWidth="720" HorizontalAlignment="Left" Spacing="4">
+                        <TextBlock Classes="section" Text="Mint a token"/>
+                        <Grid Classes="form" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Classes="label" Text="Recipient"/>
+                            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding RecipientAddress}"
+                                       Watermark="0x… buyer's owner address" FontFamily="Cascadia Mono, Consolas, Menlo, monospace"/>
+
+                            <!-- Simulated storefront: wrap the content key to the buyer's key D -->
+                            <TextBlock Grid.Row="1" Classes="label" Text="Buyer key D"
+                                       IsVisible="{Binding IsAssetProduct}"/>
+                            <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding RecipientDelegateKey}"
+                                       Watermark="delegate public key from the buyer's Wallet"
+                                       IsVisible="{Binding IsAssetProduct}"
+                                       FontFamily="Cascadia Mono, Consolas, Menlo, monospace"/>
+
+                            <Button    Grid.Row="2" Grid.Column="1" Content="Mint" Classes="accent"
+                                       Command="{Binding MintCommand}"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <TextBlock DockPanel.Dock="Top" Classes="section" Text="Minted" Margin="0,20,0,8"/>
+
+                    <ListBox ItemsSource="{Binding MintedTokens}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MintedTokenBinder">
+                                <Grid ColumnDefinitions="80,*,Auto" RowDefinitions="Auto,Auto">
+                                    <TextBlock Grid.RowSpan="2" FontSize="18" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding TokenId, StringFormat='#{0}'}"/>
+                                    <SelectableTextBlock Grid.Column="1" Classes="mono" Text="{Binding Owner}"/>
+                                    <SelectableTextBlock Grid.Column="1" Grid.Row="1" Classes="mono" Opacity="0.6"
+                                                         FontSize="11" Text="{Binding TransactionHash}"/>
+                                    <TextBlock Grid.Column="2" Grid.RowSpan="2" VerticalAlignment="Center"
+                                               Opacity="0.75" IsVisible="{Binding HasWrappedKey}"
+                                               Text="{Binding WrappedKeyPath, StringFormat='key → {0}'}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                </DockPanel>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
 </Window>

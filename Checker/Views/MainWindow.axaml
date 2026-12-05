@@ -1,20 +1,185 @@
+<!--
+  Checker/Views/MainWindow.axaml
+  Stands in for "the licensed program": loads a license, runs LicenseVerifier.VerifyAsync,
+  shows which check passed or failed, and (for Asset products) decrypts the container.
+
+  The checks are listed in the order VerifyAsync runs them and it stops at the first failure,
+  so every step after the failing one should show as "Skipped".
+
+  MainWindowBinder members this view expects (CommunityToolkit: [ObservableProperty] / [RelayCommand]):
+    Connection : RpcUrl, ChainId
+    License    : ContractAddress, TokenId, LoadFromWalletCommand, LoadedFromText
+    Verify     : VerifyCommand, HasResult, IsValid, IsInvalid, ResultTitle, ResultDetail, CheckedOnChainText
+                 Steps (ObservableCollection<CheckStepBinder>, six items, created once)
+    Asset      : IsAssetProduct, ContainerPath, BrowseContainerCommand,
+                 DecryptCommand (CanExecute: IsValid), OutputFolder, ExtractedFiles (ObservableCollection<string>)
+    Status     : StatusMessage, IsBusy
+  CheckStepBinder: Number, Title, Explanation, StateText ("Passed" / "Failed" / "Skipped" / "—"),
+                   IsPassed, IsFailed
+-->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Checker.Binders"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
         x:Class="Checker.Views.MainWindow"
         x:DataType="vm:MainWindowBinder"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Checker">
+        Width="1000" Height="700" MinWidth="760" MinHeight="540"
+        Title="Ethereal Stele · Checker">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowBinder/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+        <Style Selector="SelectableTextBlock.mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, monospace"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Grid.form > :is(Control)">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
 
+        <!-- Result banner -->
+        <Style Selector="Border.banner">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"/>
+        </Style>
+        <Style Selector="Border.banner.valid">
+            <Setter Property="Background" Value="#3322AA55"/>
+        </Style>
+        <Style Selector="Border.banner.invalid">
+            <Setter Property="Background" Value="#33CC3333"/>
+        </Style>
+
+        <!-- Step state badge -->
+        <Style Selector="Border.state">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="MinWidth" Value="72"/>
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"/>
+        </Style>
+        <Style Selector="Border.state.passed">
+            <Setter Property="Background" Value="#3322AA55"/>
+        </Style>
+        <Style Selector="Border.state.failed">
+            <Setter Property="Background" Value="#33CC3333"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Padding="12,6"
+                Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+            <DockPanel>
+                <ProgressBar DockPanel.Dock="Right" Width="120" IsIndeterminate="True"
+                             IsVisible="{Binding IsBusy}"/>
+                <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Which license to check -->
+        <Border DockPanel.Dock="Top" Padding="16,12"
+                Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,2*,Auto,80,Auto,3*,Auto,100">
+                    <TextBlock Grid.Column="0" Classes="label" Text="RPC"/>
+                    <TextBox   Grid.Column="1" Text="{Binding RpcUrl}" Watermark="http://127.0.0.1:8545"/>
+                    <TextBlock Grid.Column="2" Classes="label" Text="Chain ID" Margin="16,0,12,0"/>
+                    <TextBox   Grid.Column="3" Text="{Binding ChainId}" Watermark="31337"/>
+                    <TextBlock Grid.Column="4" Classes="label" Text="Contract" Margin="16,0,12,0"/>
+                    <TextBox   Grid.Column="5" Text="{Binding ContractAddress}" Watermark="0x…"
+                               FontFamily="Cascadia Mono, Consolas, Menlo, monospace"/>
+                    <TextBlock Grid.Column="6" Classes="label" Text="Token" Margin="16,0,12,0"/>
+                    <TextBox   Grid.Column="7" Text="{Binding TokenId}" Watermark="1"/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Load from Wallet…" Command="{Binding LoadFromWalletCommand}"/>
+                    <Button Content="Verify license" Classes="accent" Command="{Binding VerifyCommand}"/>
+                    <TextBlock VerticalAlignment="Center" Opacity="0.7" Margin="8,0,0,0"
+                               Text="{Binding LoadedFromText}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="3*,2*" Margin="16">
+
+            <!-- ============ Left: verification ============ -->
+            <DockPanel Grid.Column="0" Margin="0,0,16,0">
+
+                <Border DockPanel.Dock="Top" Classes="banner" Margin="0,0,0,16"
+                        Classes.valid="{Binding IsValid}" Classes.invalid="{Binding IsInvalid}"
+                        IsVisible="{Binding HasResult}">
+                    <StackPanel Spacing="4">
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding ResultTitle}"/>
+                        <TextBlock TextWrapping="Wrap" Text="{Binding ResultDetail}"/>
+                        <TextBlock Opacity="0.7" FontSize="12" Text="{Binding CheckedOnChainText}"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock DockPanel.Dock="Top" Classes="section" Text="Checks"/>
+
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CheckStepBinder">
+                                <Grid ColumnDefinitions="32,*,Auto" Margin="0,6">
+                                    <TextBlock Grid.Column="0" FontWeight="SemiBold" Opacity="0.6"
+                                               VerticalAlignment="Top" Text="{Binding Number}"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}"/>
+                                        <TextBlock Opacity="0.7" FontSize="12" TextWrapping="Wrap"
+                                                   Text="{Binding Explanation}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Classes="state" VerticalAlignment="Top"
+                                            Classes.passed="{Binding IsPassed}" Classes.failed="{Binding IsFailed}">
+                                        <TextBlock HorizontalAlignment="Center" Text="{Binding StateText}"/>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+            </DockPanel>
+
+            <!-- ============ Right: asset unlock ============ -->
+            <DockPanel Grid.Column="1" IsVisible="{Binding IsAssetProduct}">
+
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Classes="section" Text="Unlock asset"/>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"
+                               Text="Only available after the license verifies. The content key comes from Wallet; it is never typed in here."/>
+                    <Grid Classes="form" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <TextBox Grid.Row="0" Text="{Binding ContainerPath}" IsReadOnly="True"
+                                 Watermark="encrypted container"/>
+                        <Button  Grid.Row="0" Grid.Column="1" Content="Browse…" Margin="8,4,0,4"
+                                 Command="{Binding BrowseContainerCommand}"/>
+                        <TextBox Grid.Row="1" Text="{Binding OutputFolder}" Watermark="output folder"/>
+                        <Button  Grid.Row="2" Content="Decrypt" Classes="accent"
+                                 Command="{Binding DecryptCommand}"/>
+                    </Grid>
+                    <TextBlock Classes="section" Text="Extracted" Margin="0,16,0,8"/>
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding ExtractedFiles}"/>
+
+            </DockPanel>
+
+        </Grid>
+    </DockPanel>
 </Window>
