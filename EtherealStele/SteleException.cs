@@ -26,3 +26,16 @@ public sealed class AssetDecryptionException(string message, Exception? innerExc
     : SteleException(message, innerException)
 {
 }
+
+
+/// <summary>The endpoint is on a different chain than the one the caller expects.</summary>
+public sealed class WrongChainException(string message, Exception? innerException = null)
+    : SteleException(message, innerException)
+{
+}
+
+/// <summary>The contract rejected a call or a mined transaction reverted.</summary>
+public sealed class TransactionRevertedException(string message, Exception? innerException = null)
+    : SteleException(message, innerException)
+{
+}

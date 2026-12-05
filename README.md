@@ -4,12 +4,12 @@ EtherealStele is a C# class library that turns Ethereum NFTs into software licen
 
 The solution contains four projects:
 
-| Project | Role |
-|---|---|
-| **EtherealStele** | The class library: chain access, keys, signing, licensing, device binding, certificates, encrypted assets |
-| **Minter** | Developer tool: deploy the license contract, define products, mint, render certificates, package assets |
-| **Wallet** | End-user app on the licensed machine: holds keys and bindings, issues attestations, stores content keys |
-| **Checker** | Embedded in the licensed software: verifies the license and device binding before running or unlocking assets |
+| Project           | Role                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| **EtherealStele** | The class library: chain access, keys, signing, licensing, device binding, certificates, encrypted assets     |
+| **Minter**        | Developer tool: deploy the license contract, define products, mint, render certificates, package assets       |
+| **Wallet**        | End-user app on the licensed machine: holds keys and bindings, issues attestations, stores content keys       |
+| **Checker**       | Embedded in the licensed software: verifies the license and device binding before running or unlocking assets |
 
 **Guiding rule:** consumer projects never reference Nethereum types. EtherealStele owns all blockchain, key, and crypto details and exposes plain C# interfaces, classes, and records.
 
@@ -31,27 +31,27 @@ The solution contains four projects:
 
 ### Settled
 
-| Topic | Decision |
-|---|---|
-| Publishing model | Developers self-publish. Software may be a free download; the NFT is what's sold. The developer's primary sale is the main path; resales are secondary. |
-| Storefront | Each developer runs their own storefront. It mints tokens and delivers content keys. |
-| Token standard | ERC-721. One token = one license or one asset. |
-| Contract ownership | Each developer deploys their own license contract (via Minter). |
-| Product kinds | **License** products (no encryption) and **Asset** products (encrypted content bundle). Set per product. |
-| Transferability | Transferable through standard ERC-721 transfers, for compatibility with existing NFT marketplaces. |
-| Royalties | ERC-2981 supported. Marketplaces may not honor it, so treat it as a bonus. |
-| Fees | Minting fees are acceptable. Products should not be priced below the fees. |
-| Certificate image | Each token has its own SVG certificate with a unique, license-key-style ID derived from the token. Minter renders it from on-chain data plus a developer-supplied base SVG. |
-| Device binding | Required. Each token is bound to exactly one device. Bindings are per token. |
-| Rebinding | Free, instant, unlimited. Owners can move a token to a new machine at any time. |
-| Batch binding | Many tokens are bound with one owner confirmation using a Merkle root in OpenZeppelin **StandardMerkleTree** format. |
-| Reset on sale | Automatic: a binding is only valid while its owner equals `ownerOf(tokenId)`. |
-| Wallet location | Wallet runs on the licensed machine and stores bindings, delegation, attestations, and content keys. |
-| Owner keys | Local keystore or external hardware wallet (Trezor, Ledger). The owner key only signs delegations and bindings. |
-| Delegate key (key D) | Wallet holds a delegated software key authorized once by the owner. It signs attestations and receives wrapped content keys. |
-| Attestations | Wallet issues short-lived attestations signed by key D. Lifetime: **24 hours**. Renewed on demand. This is also the offline grace period. |
-| Content key delivery | The storefront wraps the content key to the buyer's key D at purchase, and re-delivers to any current owner who proves ownership (covers resales and lazy mints). |
-| Key commitments | The contract stores a hash of each asset product's content key so Wallet can verify a delivered key. |
+| Topic                | Decision                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publishing model     | Developers self-publish. Software may be a free download; the NFT is what's sold. The developer's primary sale is the main path; resales are secondary.                     |
+| Storefront           | Each developer runs their own storefront. It mints tokens and delivers content keys.                                                                                        |
+| Token standard       | ERC-721. One token = one license or one asset.                                                                                                                              |
+| Contract ownership   | Each developer deploys their own license contract (via Minter).                                                                                                             |
+| Product kinds        | **License** products (no encryption) and **Asset** products (encrypted content bundle). Set per product.                                                                    |
+| Transferability      | Transferable through standard ERC-721 transfers, for compatibility with existing NFT marketplaces.                                                                          |
+| Royalties            | ERC-2981 supported. Marketplaces may not honor it, so treat it as a bonus.                                                                                                  |
+| Fees                 | Minting fees are acceptable. Products should not be priced below the fees.                                                                                                  |
+| Certificate image    | Each token has its own SVG certificate with a unique, license-key-style ID derived from the token. Minter renders it from on-chain data plus a developer-supplied base SVG. |
+| Device binding       | Required. Each token is bound to exactly one device. Bindings are per token.                                                                                                |
+| Rebinding            | Free, instant, unlimited. Owners can move a token to a new machine at any time.                                                                                             |
+| Batch binding        | Many tokens are bound with one owner confirmation using a Merkle root in OpenZeppelin **StandardMerkleTree** format.                                                        |
+| Reset on sale        | Automatic: a binding is only valid while its owner equals `ownerOf(tokenId)`.                                                                                               |
+| Wallet location      | Wallet runs on the licensed machine and stores bindings, delegation, attestations, and content keys.                                                                        |
+| Owner keys           | Local keystore or external hardware wallet (Trezor, Ledger). The owner key only signs delegations and bindings.                                                             |
+| Delegate key (key D) | Wallet holds a delegated software key authorized once by the owner. It signs attestations and receives wrapped content keys.                                                |
+| Attestations         | Wallet issues short-lived attestations signed by key D. Lifetime: **24 hours**. Renewed on demand. This is also the offline grace period.                                   |
+| Content key delivery | The storefront wraps the content key to the buyer's key D at purchase, and re-delivers to any current owner who proves ownership (covers resales and lazy mints).           |
+| Key commitments      | The contract stores a hash of each asset product's content key so Wallet can verify a delivered key.                                                                        |
 
 ---
 
@@ -59,12 +59,12 @@ The solution contains four projects:
 
 ### Keys
 
-| Key | Held by | Signs | Used for |
-|---|---|---|---|
-| **Owner key** | Keystore or hardware wallet | Delegations, binding batches | Proves ownership of the address that owns tokens |
-| **Delegate key (D)** | Wallet's encrypted keystore | Attestations | Day-to-day signing without hardware wallet prompts; content keys are wrapped to it |
-| **Device key** | The licensed machine (TPM-backed later) | Device challenges | Proves Checker is running on the bound machine |
-| **Developer key** | Developer / storefront | Mints, lazy-mint vouchers | Issuing tokens |
+| Key                  | Held by                                 | Signs                        | Used for                                                                           |
+| -------------------- | --------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
+| **Owner key**        | Keystore or hardware wallet             | Delegations, binding batches | Proves ownership of the address that owns tokens                                   |
+| **Delegate key (D)** | Wallet's encrypted keystore             | Attestations                 | Day-to-day signing without hardware wallet prompts; content keys are wrapped to it |
+| **Device key**       | The licensed machine (TPM-backed later) | Device challenges            | Proves Checker is running on the bound machine                                     |
+| **Developer key**    | Developer / storefront                  | Mints, lazy-mint vouchers    | Issuing tokens                                                                     |
 
 ### Flow: primary purchase
 
@@ -127,12 +127,12 @@ BindingBatch { bytes32 root; uint32 leafCount; address device; uint64 issuedAt }
 
 ### Other messages
 
-| Message | Signed by | Fields |
-|---|---|---|
-| `Delegation` | Owner key | owner, delegate, delegatePublicKey, issuedAt, expiresAt |
-| `BindingAttestation` | Key D | contract, tokenId, owner, device, sequence, issuedAt, expiresAt |
-| `DeviceChallenge` | Device key | nonce, contract, tokenId, issuedAt, expiresAt |
-| `MintVoucher` | Developer key | contract, productId, recipient, price, nonce, expiresAt |
+| Message              | Signed by     | Fields                                                          |
+| -------------------- | ------------- | --------------------------------------------------------------- |
+| `Delegation`         | Owner key     | owner, delegate, delegatePublicKey, issuedAt, expiresAt         |
+| `BindingAttestation` | Key D         | contract, tokenId, owner, device, sequence, issuedAt, expiresAt |
+| `DeviceChallenge`    | Device key    | nonce, contract, tokenId, issuedAt, expiresAt                   |
+| `MintVoucher`        | Developer key | contract, productId, recipient, price, nonce, expiresAt         |
 
 Test vectors for the Merkle tree are generated with OpenZeppelin's JavaScript `@openzeppelin/merkle-tree` and checked against the C# implementation.
 
@@ -144,67 +144,67 @@ Every service is an interface with a public default class implementing it. `Stel
 
 ### Value types (`readonly record struct`)
 
-| Type | Purpose |
-|---|---|
-| `EthAddress` | Validated, normalized Ethereum address |
-| `Hash32` | 32-byte hash (keccak256 results, Merkle roots, key commitments) |
-| `ProductId` | Product identifier within a developer's contract |
-| `LicenseRef` | Chain ID + contract address + token ID; identifies one token globally |
-| `LicenseId` | Human-readable certificate ID derived from a `LicenseRef`, with checksum; format, parse, validate |
+| Type         | Purpose                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| `EthAddress` | Validated, normalized Ethereum address                                                            |
+| `Hash32`     | 32-byte hash (keccak256 results, Merkle roots, key commitments)                                   |
+| `ProductId`  | Product identifier within a developer's contract                                                  |
+| `LicenseRef` | Chain ID + contract address + token ID; identifies one token globally                             |
+| `LicenseId`  | Human-readable certificate ID derived from a `LicenseRef`, with checksum; format, parse, validate |
 
 ### Records
 
-| Namespace | Records |
-|---|---|
-| `EtherealStele` | `SteleOptions` *(class)* |
-| `EtherealStele.Licensing` | `ProductInfo`, `LicenseInfo`, `MintRequest`, `MintResult`, `MintVoucher`, `SignedMintVoucher` |
-| `EtherealStele.Identity` | `Delegation`, `SignedDelegation` |
-| `EtherealStele.Binding` | `BindingLeaf`, `BindingBatch`, `SignedBindingBatch`, `DeviceBinding`, `BindingAttestation`, `SignedAttestation`, `DeviceChallenge`, `DeviceChallengeResponse` |
-| `EtherealStele.Verification` | `VerificationResult` |
-| `EtherealStele.Certificates` | `CertificateTemplate`, `CertificateData` |
-| `EtherealStele.Assets` | `AssetContainerHeader`, `AssetContainer`, `WrappedContentKey`, `ContentKeyRequest` |
+| Namespace                    | Records                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EtherealStele`              | `SteleOptions` _(class)_                                                                                                                                      |
+| `EtherealStele.Licensing`    | `ProductInfo`, `LicenseInfo`, `MintRequest`, `MintResult`, `MintVoucher`, `SignedMintVoucher`                                                                 |
+| `EtherealStele.Identity`     | `Delegation`, `SignedDelegation`                                                                                                                              |
+| `EtherealStele.Binding`      | `BindingLeaf`, `BindingBatch`, `SignedBindingBatch`, `DeviceBinding`, `BindingAttestation`, `SignedAttestation`, `DeviceChallenge`, `DeviceChallengeResponse` |
+| `EtherealStele.Verification` | `VerificationResult`                                                                                                                                          |
+| `EtherealStele.Certificates` | `CertificateTemplate`, `CertificateData`                                                                                                                      |
+| `EtherealStele.Assets`       | `AssetContainerHeader`, `AssetContainer`, `WrappedContentKey`, `ContentKeyRequest`                                                                            |
 
 ### Enums
 
-| Enum | Values (initial) |
-|---|---|
-| `ProductKind` | `License`, `Asset` |
-| `MintMode` | `OnDemand`, `PreMint`, `LazyVoucher` |
+| Enum                  | Values (initial)                                                                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProductKind`         | `License`, `Asset`                                                                                                                                                                                              |
+| `MintMode`            | `OnDemand`, `PreMint`, `LazyVoucher`                                                                                                                                                                            |
 | `VerificationFailure` | `None`, `AttestationExpired`, `AttestationSignatureInvalid`, `DelegationInvalid`, `DelegationExpired`, `BindingProofInvalid`, `NotOwner`, `DeviceMismatch`, `ChallengeFailed`, `WrongChain`, `ChainUnavailable` |
 
 ### Services
 
-| Interface | Default class | Used by |
-|---|---|---|
-| `IChainClient` | `ChainClient` | All |
-| `ITransactionService` | `TransactionService` | Minter, Wallet |
-| `ILicenseContract` | `LicenseContract` | All (wraps generated bindings) |
-| `IOwnerSigner` | `KeystoreOwnerSigner`, `TrezorOwnerSigner`, `LedgerOwnerSigner` | Wallet, Minter |
-| `IKeyStore` | `EncryptedKeyStore` | Wallet, Minter |
-| `IDelegateKeyStore` | `DelegateKeyStore` | Wallet |
-| `IDeviceKeyProvider` | `DeviceKeyProvider` | Wallet, Checker |
-| `ILicenseIssuer` | `LicenseIssuer` | Minter, storefront |
-| `ILicenseQuery` | `LicenseQuery` | Wallet |
-| `IDelegationService` | `DelegationService` | Wallet, storefront, Checker |
-| `IMerkleTree` | `StandardMerkleTree` | Wallet, Checker |
-| `IDeviceBindingService` | `DeviceBindingService` | Wallet, Checker |
-| `IAttestationIssuer` | `AttestationIssuer` | Wallet |
-| `ILicenseVerifier` | `LicenseVerifier` | Checker |
-| `ICertificateRenderer` | `SvgCertificateRenderer` | Minter, Wallet |
-| `ISvgSanitizer` | `SvgSanitizer` | Minter |
-| `ICertificateStore` | `InMemoryCertificateStore` *(Minter provides the IPFS implementation)* | Minter |
-| `IContentKeyWrapper` | `EciesKeyWrapper` | Storefront, Wallet |
-| `IContentKeyVault` | `ContentKeyVault` | Wallet, storefront |
-| `IContentKeyClient` | `StorefrontContentKeyClient` | Wallet |
-| `IAssetPackager` | `AssetPackager` | Minter |
-| `IAssetDecryptor` | `AssetDecryptor` | Checker |
+| Interface               | Default class                                                          | Used by                        |
+| ----------------------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `IChainClient`          | `ChainClient`                                                          | All                            |
+| `ITransactionService`   | `TransactionService`                                                   | Minter, Wallet                 |
+| `ILicenseContract`      | `LicenseContract`                                                      | All (wraps generated bindings) |
+| `IOwnerSigner`          | `KeystoreOwnerSigner`, `TrezorOwnerSigner`, `LedgerOwnerSigner`        | Wallet, Minter                 |
+| `IKeyStore`             | `EncryptedKeyStore`                                                    | Wallet, Minter                 |
+| `IDelegateKeyStore`     | `DelegateKeyStore`                                                     | Wallet                         |
+| `IDeviceKeyProvider`    | `DeviceKeyProvider`                                                    | Wallet, Checker                |
+| `ILicenseIssuer`        | `LicenseIssuer`                                                        | Minter, storefront             |
+| `ILicenseQuery`         | `LicenseQuery`                                                         | Wallet                         |
+| `IDelegationService`    | `DelegationService`                                                    | Wallet, storefront, Checker    |
+| `IMerkleTree`           | `StandardMerkleTree`                                                   | Wallet, Checker                |
+| `IDeviceBindingService` | `DeviceBindingService`                                                 | Wallet, Checker                |
+| `IAttestationIssuer`    | `AttestationIssuer`                                                    | Wallet                         |
+| `ILicenseVerifier`      | `LicenseVerifier`                                                      | Checker                        |
+| `ICertificateRenderer`  | `SvgCertificateRenderer`                                               | Minter, Wallet                 |
+| `ISvgSanitizer`         | `SvgSanitizer`                                                         | Minter                         |
+| `ICertificateStore`     | `InMemoryCertificateStore` _(Minter provides the IPFS implementation)_ | Minter                         |
+| `IContentKeyWrapper`    | `EciesKeyWrapper`                                                      | Storefront, Wallet             |
+| `IContentKeyVault`      | `ContentKeyVault`                                                      | Wallet, storefront             |
+| `IContentKeyClient`     | `StorefrontContentKeyClient`                                           | Wallet                         |
+| `IAssetPackager`        | `AssetPackager`                                                        | Minter                         |
+| `IAssetDecryptor`       | `AssetDecryptor`                                                       | Checker                        |
 
 ### Entry points
 
-| Type | Purpose |
-|---|---|
-| `SteleClient` | Facade exposing all services as properties; `SteleClient.Create(SteleOptions)` |
-| `ServiceCollectionExtensions` | `AddEtherealStele(options)` and `AddEtherealSteleFakes()` |
+| Type                          | Purpose                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `SteleClient`                 | Facade exposing all services as properties; `SteleClient.Create(SteleOptions)` |
+| `ServiceCollectionExtensions` | `AddEtherealStele(options)` and `AddEtherealSteleFakes()`                      |
 
 ### Exceptions
 
@@ -222,31 +222,32 @@ The design above is the target. The first milestone is a **one-week proof of con
 
 ### Proof-of-concept simplifications
 
-| Area | Proof of concept | Full design |
-|---|---|---|
-| Network | Local Anvil chain only | Sepolia for demos; mainnet or L2 later |
-| Owner keys | Keystore only | Plus Trezor and Ledger |
-| Device key | Key D also serves as the device key | Separate device key, TPM-backed |
-| Minting | On-demand only, no price | Plus pre-mint, lazy vouchers, paid sales |
-| Storefront | Simulated inside Minter (mint and wrap the key in one step) | Developer-run service with key re-delivery |
-| Certificates | Rendered to a local SVG file; templates are trusted | IPFS storage, `SvgSanitizer` |
-| Chain access | Single RPC, no retries | Retries, nonce management, confirmations |
-| Royalties | Skipped | ERC-2981 |
+| Area         | Proof of concept                                            | Full design                                |
+| ------------ | ----------------------------------------------------------- | ------------------------------------------ |
+| Network      | Local Anvil chain only                                      | Sepolia for demos; mainnet or L2 later     |
+| Owner keys   | Keystore only                                               | Plus Trezor and Ledger                     |
+| Device key   | Key D also serves as the device key                         | Separate device key, TPM-backed            |
+| Minting      | On-demand only, no price                                    | Plus pre-mint, lazy vouchers, paid sales   |
+| Storefront   | Simulated inside Minter (mint and wrap the key in one step) | Developer-run service with key re-delivery |
+| Certificates | Rendered to a local SVG file; templates are trusted         | IPFS storage, `SvgSanitizer`               |
+| Chain access | Single RPC, no retries                                      | Retries, nonce management, confirmations   |
+| Royalties    | Skipped                                                     | ERC-2981                                   |
 
 ### Proof-of-concept types
 
 Only these need to exist for the proof of concept. The rest of the [API surface](#library-api-surface) comes later.
 
-| Kind | Types |
-|---|---|
-| Value types | `EthAddress`, `Hash32`, `ProductId`, `LicenseRef`, `LicenseId` |
-| Records | `ProductInfo`, `LicenseInfo`, `MintRequest`, `MintResult`, `Delegation`, `SignedDelegation`, `BindingLeaf`, `BindingBatch`, `SignedBindingBatch`, `DeviceBinding`, `BindingAttestation`, `SignedAttestation`, `DeviceChallenge`, `DeviceChallengeResponse`, `VerificationResult`, `CertificateTemplate`, `CertificateData`, `AssetContainerHeader`, `AssetContainer`, `WrappedContentKey` |
-| Enums | `ProductKind`, `VerificationFailure` |
-| Services | `IChainClient`/`ChainClient`, `ILicenseContract`/`LicenseContract`, `IOwnerSigner`/`KeystoreOwnerSigner`, `IDelegateKeyStore`/`DelegateKeyStore`, `ILicenseIssuer`/`LicenseIssuer`, `ILicenseQuery`/`LicenseQuery`, `IDelegationService`/`DelegationService`, `IMerkleTree`/`StandardMerkleTree`, `IDeviceBindingService`/`DeviceBindingService`, `IAttestationIssuer`/`AttestationIssuer`, `ILicenseVerifier`/`LicenseVerifier`, `ICertificateRenderer`/`SvgCertificateRenderer`, `IContentKeyWrapper`/`EciesKeyWrapper`, `IAssetPackager`/`AssetPackager`, `IAssetDecryptor`/`AssetDecryptor` |
-| Entry point | `SteleClient` |
-| Exceptions | `SteleException`, `ChainUnavailableException`, `SignatureInvalidException`, `AssetDecryptionException` |
+| Kind        | Types                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Value types | `EthAddress`, `Hash32`, `ProductId`, `LicenseRef`, `LicenseId`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Records     | `ProductInfo`, `LicenseInfo`, `MintRequest`, `MintResult`, `Delegation`, `SignedDelegation`, `BindingLeaf`, `BindingBatch`, `SignedBindingBatch`, `DeviceBinding`, `BindingAttestation`, `SignedAttestation`, `DeviceChallenge`, `DeviceChallengeResponse`, `VerificationResult`, `CertificateTemplate`, `CertificateData`, `AssetContainerHeader`, `AssetContainer`, `WrappedContentKey`                                                                                                                                                                                                       |
+| Enums       | `ProductKind`, `VerificationFailure`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Services    | `IChainClient`/`ChainClient`, `ILicenseContract`/`LicenseContract`, `IOwnerSigner`/`KeystoreOwnerSigner`, `IDelegateKeyStore`/`DelegateKeyStore`, `ILicenseIssuer`/`LicenseIssuer`, `ILicenseQuery`/`LicenseQuery`, `IDelegationService`/`DelegationService`, `IMerkleTree`/`StandardMerkleTree`, `IDeviceBindingService`/`DeviceBindingService`, `IAttestationIssuer`/`AttestationIssuer`, `ILicenseVerifier`/`LicenseVerifier`, `ICertificateRenderer`/`SvgCertificateRenderer`, `IContentKeyWrapper`/`EciesKeyWrapper`, `IAssetPackager`/`AssetPackager`, `IAssetDecryptor`/`AssetDecryptor` |
+| Entry point | `SteleClient`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Exceptions  | `SteleException`, `ChainUnavailableException`, `SignatureInvalidException`, `AssetDecryptionException`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### Day 1: Foundation and API freeze
+
 - [x] Choose target framework (`net10.0` recommended)
 - [x] Proof-of-concept value types, records, enums, and interfaces with XML doc comments
 - [x] `EtherealSteleLicense.sol`: ERC-721 + AccessControl, product registry (kind, content-key hash), `MINTER_ROLE` mint, `tokenURI`
@@ -258,11 +259,11 @@ Only these need to exist for the proof of concept. The rest of the [API surface]
 
 Use the interfaces in `EtherealStele/Services.cs` as the app-facing API for the proof of concept. Exchange the library's C# models across app boundaries. The generated Nethereum bindings are internal to the library.
 
-| App | API to build against |
-|---|---|
-| Minter | `ILicenseContract.RegisterProductAsync`, `ILicenseIssuer`, `ICertificateRenderer`, `IAssetPackager`, and `IContentKeyWrapper.Wrap`. Use the local Anvil script for deployment during development. |
-| Wallet | `ILicenseQuery`, `IOwnerSigner`, `IDelegateKeyStore`, `IDelegationService`, `IDeviceBindingService`, `IAttestationIssuer`, and `IContentKeyWrapper.Unwrap`. |
-| Checker | `ILicenseVerifier` for the NFT flow and `IAssetDecryptor` for assets after verification. Use `TokenVerifier` for a product explicitly configured for signed-token verification. |
+| App     | API to build against                                                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minter  | `ILicenseContract.RegisterProductAsync`, `ILicenseIssuer`, `ICertificateRenderer`, `IAssetPackager`, and `IContentKeyWrapper.Wrap`. Use the local Anvil script for deployment during development. |
+| Wallet  | `ILicenseQuery`, `IOwnerSigner`, `IDelegateKeyStore`, `IDelegationService`, `IDeviceBindingService`, `IAttestationIssuer`, and `IContentKeyWrapper.Unwrap`.                                       |
+| Checker | `ILicenseVerifier` for the NFT flow and `IAssetDecryptor` for assets after verification. Use `TokenVerifier` for a product explicitly configured for signed-token verification.                   |
 
 The proof of concept also includes `EtherealStele.Core.TokenIssuer` and `TokenVerifier` for off-chain signed licenses. Checker selects the verification flow from the product's configuration. A signed token checks issuer, software ID, and expiry. It does not prove current NFT ownership or device binding and cannot substitute for NFT verification when that flow is required.
 
@@ -286,24 +287,28 @@ Regenerate the internal C# bindings with `npm --prefix contracts run generate-bi
 With local Anvil running, run `dotnet run --project contracts/smoke` to deploy a fresh contract from C# and verify registration, minting, ownership, and metadata. Pass `-- PORT` after the project path to use a different local port.
 
 ### Day 2: Chain, keys, and minting
-- [ ] `ChainClient` with chain-ID guard; `LicenseContract`
-- [ ] `KeystoreOwnerSigner` and `DelegateKeyStore`
-- [ ] EIP-712 signing and signer recovery
-- [ ] `LicenseId` derivation and checksum
-- [ ] `LicenseIssuer` (on-demand mint) and `LicenseQuery`
+
+- [x] `ChainClient` with chain-ID guard; `LicenseContract`
+- [x] `KeystoreOwnerSigner` and `DelegateKeyStore`
+- [x] EIP-712 signing and signer recovery
+- [x] `LicenseId` derivation and checksum
+- [x] `LicenseIssuer` (on-demand mint) and `LicenseQuery`
 
 ### Day 3: Delegation and binding
+
 - [ ] `DelegationService`: create, sign, verify
 - [ ] `StandardMerkleTree`, checked against at least one test vector from `@openzeppelin/merkle-tree`
 - [ ] `DeviceBindingService`: batch bind with one owner confirmation
 - [ ] `AttestationIssuer`: 24-hour attestations
 
 ### Day 4: Verification, certificates, and assets
+
 - [ ] `LicenseVerifier`: full verification chain with `VerificationResult` reasons
 - [ ] `SvgCertificateRenderer`: placeholder replacement with XML escaping
 - [ ] `AssetPackager`, `EciesKeyWrapper`, and `AssetDecryptor` (zip payload, AES-GCM)
 
 ### Day 5: Integration and demo
+
 - [ ] `SteleClient.Create`
 - [ ] End-to-end console demo: deploy → mint → bind → attest → verify → decrypt
 - [ ] Resale demo: transfer the token and show verification fail with `NotOwner`
@@ -312,15 +317,16 @@ With local Anvil running, run `dotnet run --project contracts/smoke` to deploy a
 
 ### Team work during the week
 
-| Team | Proof-of-concept scope |
-|---|---|
-| **Minter** | Deploy contract, define a license product and an asset product, mint, render a certificate, package an asset |
-| **Wallet** | Create keystore, sign delegation, batch bind, issue attestations, store content keys |
-| **Checker** | Verify license and binding, device challenge, decrypt an asset |
+| Team        | Proof-of-concept scope                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| **Minter**  | Deploy contract, define a license product and an asset product, mint, render a certificate, package an asset |
+| **Wallet**  | Create keystore, sign delegation, batch bind, issue attestations, store content keys                         |
+| **Checker** | Verify license and binding, device challenge, decrypt an asset                                               |
 
 **Stretch goals:** machine-move flow, `AddEtherealStele` DI extension, `EtherealStele.Testing` fakes.
 
 ### Deferred (after the proof of concept)
+
 - [ ] Hardware wallets (`TrezorOwnerSigner`, `LedgerOwnerSigner`)
 - [ ] Pre-mint, lazy-mint vouchers, paid mint, withdraw
 - [ ] Storefront service and content-key re-delivery after resale (`ContentKeyVault`, `StorefrontContentKeyClient`)
