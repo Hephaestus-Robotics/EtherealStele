@@ -76,7 +76,7 @@
                 <ProgressBar DockPanel.Dock="Right" Width="120" IsIndeterminate="True"
                              IsVisible="{Binding IsBusy}"/>
                 <TextBlock DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Opacity="0.75"
-                           Text="Offline · using cached attestations" IsVisible="{Binding !IsOnline}"/>
+                           Text="Offline · using cached attestations" IsVisible="{Binding IsUsingCachedAttestations}"/>
                 <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
