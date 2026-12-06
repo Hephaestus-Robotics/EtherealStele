@@ -92,6 +92,12 @@ public sealed class DelegateKeyStore : IDelegateKeyStore
     }
 
 
+    internal byte[] UnwrapContentKey(ReadOnlySpan<byte> envelope)
+    {
+        var signer = (DelegateSigner)GetOrCreateSigner();
+        return signer.UnwrapContentKey(envelope);
+    }
+
     // provides signing functionality using the delegates Ethereum Key.
     private sealed class DelegateSigner : ISteleSigner
     {
@@ -107,6 +113,8 @@ public sealed class DelegateKeyStore : IDelegateKeyStore
 
         public byte[] PublicKey =>
             _key.GetPubKey();
+
+        internal byte[] UnwrapContentKey(ReadOnlySpan<byte> envelope) => ContentKeys.Unwrap(envelope, _key);
 
         public Signed<T> Sign<T>(
             T message,
