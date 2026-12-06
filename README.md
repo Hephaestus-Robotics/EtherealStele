@@ -306,10 +306,12 @@ Run `dotnet run --file contracts/check-merkle-vector.cs` to check the C# tree ag
 ### Day 4: Verification, certificates, and assets
 
 - [x] `LicenseVerifier`: full verification chain with `VerificationResult` reasons
-- [ ] `SvgCertificateRenderer`: placeholder replacement with XML escaping
+- [x] `SvgCertificateRenderer`: placeholder replacement with XML escaping
 - [ ] `AssetPackager`, `EciesKeyWrapper`, and `AssetDecryptor` (zip payload, AES-GCM)
 
 Run `dotnet run --file contracts/check-license-verifier.cs` to check verification, challenge replay rejection, ownership changes, and offline expiry with a simulated chain.
+
+Certificate templates use an SVG root with `xmlns="http://www.w3.org/2000/svg"`. Supported placeholders in text and attribute values are `{{licenseId}}`, `{{chainId}}`, `{{contract}}`, `{{tokenId}}`, `{{owner}}`, `{{tokenUri}}`, `{{productId}}`, and `{{productKind}}`. Unknown placeholders are preserved. Use trusted SVG templates and place untrusted metadata in display text or inert attributes. XML escaping preserves the document structure and does not sanitize SVG scripts, CSS, or URLs.
 
 ### Day 5: Integration and demo
 
