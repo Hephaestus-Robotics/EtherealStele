@@ -2,6 +2,21 @@ using EtherealStele.Generated.EtherealSteleLicense;
 using EtherealStele.Generated.EtherealSteleLicense.ContractDefinition;
 using Nethereum.Web3;
 
+// Runs the Merkle Tree checks when the --merkle-only argument is given.
+// Doesn't execute any other test if this is given.
+if (args.Length == 1 && args[0] == "--merkle-only")
+{
+    Day3MerkleVectorChecks.Run();
+
+    Console.WriteLine(
+        "Day 3 Merkle checks passed.");
+
+    return;
+}
+
+Day3MerkleVectorChecks.Run();
+
+
 var port = args.Length == 0 ? 8545 : int.Parse(args.Single());
 var web3 = new Web3($"http://127.0.0.1:{port}");
 var chainId = await web3.Eth.ChainId.SendRequestAsync();

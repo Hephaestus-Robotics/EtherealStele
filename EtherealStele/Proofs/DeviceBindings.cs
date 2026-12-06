@@ -14,7 +14,7 @@ public static class DeviceBindings
     public static IReadOnlyList<DeviceBinding> Bind(
         IReadOnlyList<BindingLeaf> leaves, BigInteger chainId, IOwnerSigner owner)
     {
-        throw new NotImplementedException();
+        return new DeviceBindingService().Bind(leaves, chainId, owner);
     }
 
     /// <summary>
@@ -24,6 +24,6 @@ public static class DeviceBindings
     /// </summary>
     public static VerificationFailure Verify(DeviceBinding binding, BigInteger chainId, string expectedOwner)
     {
-        throw new NotImplementedException();
+        return new DeviceBindingService().Verify(binding, chainId, expectedOwner);
     }
 }
