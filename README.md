@@ -305,9 +305,11 @@ Run `dotnet run --file contracts/check-merkle-vector.cs` to check the C# tree ag
 
 ### Day 4: Verification, certificates, and assets
 
-- [ ] `LicenseVerifier`: full verification chain with `VerificationResult` reasons
+- [x] `LicenseVerifier`: full verification chain with `VerificationResult` reasons
 - [ ] `SvgCertificateRenderer`: placeholder replacement with XML escaping
 - [ ] `AssetPackager`, `EciesKeyWrapper`, and `AssetDecryptor` (zip payload, AES-GCM)
+
+Run `dotnet run --file contracts/check-license-verifier.cs` to check verification, challenge replay rejection, ownership changes, and offline expiry with a simulated chain.
 
 ### Day 5: Integration and demo
 
