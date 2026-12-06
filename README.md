@@ -301,6 +301,8 @@ With local Anvil running, run `dotnet run --project contracts/smoke` to deploy a
 - [x] `DeviceBindingService`: batch bind with one owner confirmation
 - [x] `AttestationIssuer`: 24-hour attestations
 
+Run `dotnet run --file contracts/check-merkle-vector.cs` to check the C# tree against the OpenZeppelin root and proof.
+
 ### Day 4: Verification, certificates, and assets
 
 - [ ] `LicenseVerifier`: full verification chain with `VerificationResult` reasons
