@@ -317,9 +317,9 @@ Certificate templates use an SVG root with `xmlns="http://www.w3.org/2000/svg"`.
 
 ### Day 5: Integration and demo
 
-- [ ] `SteleClient.Create`
-- [ ] End-to-end console demo: deploy → mint → bind → attest → verify → decrypt
-- [ ] Resale demo: transfer the token and show verification fail with `NotOwner`
+- [x] `SteleClient.Create`
+- [x] End-to-end console demo: deploy → mint → bind → attest → verify → decrypt
+- [x] Resale demo: transfer the token and show verification fail with `NotOwner`
 - [ ] Integrate Minter, Wallet, and Checker; fix issues
 - [ ] Update this README with what was built
 
