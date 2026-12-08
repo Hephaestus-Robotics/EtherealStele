@@ -1,5 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Numerics;
+using System.Text.Json;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EtherealStele;
 
@@ -10,7 +16,9 @@ public partial class MainWindowBinder : BinderBase
     // Preview bindings keep unfinished workflows disabled until their services are wired.
     private static readonly IRelayCommand Unavailable = new RelayCommand(() => { }, () => false);
 
-    public string StatusMessage => "Workflow wiring is in progress.";
+    [ObservableProperty]
+    private string _statusMessage = "Not connected.";
+
     public string RpcUrl { get; set; } = "http://127.0.0.1:8545";
     public string ChainId { get; set; } = "31337";
     public string KeystorePath { get; set; } = string.Empty;
@@ -19,13 +27,20 @@ public partial class MainWindowBinder : BinderBase
     public string ProductSymbol { get; set; } = string.Empty;
     public string RecipientAddress { get; set; } = string.Empty;
     public string RecipientDelegateKey { get; set; } = string.Empty;
-    public string DeveloperAddress => string.Empty;
+    [ObservableProperty]
+    private string _developerAddress = string.Empty;
+
     public string ZipPath => string.Empty;
     public string ContainerPath => string.Empty;
     public string ContentKeyHash => string.Empty;
     public string ContractAddress => string.Empty;
-    public bool IsBusy => false;
-    public bool IsConnected => false;
+
+    [ObservableProperty]
+    private bool _isBusy;
+
+    [ObservableProperty]
+    private bool _isConnected;
+
     public bool IsDeployed => false;
 
     public ProductKind[] ProductKinds { get; } = Enum.GetValues<ProductKind>();
@@ -42,7 +57,46 @@ public partial class MainWindowBinder : BinderBase
     public bool IsAssetProduct => SelectedKind == ProductKind.Asset;
     public IReadOnlyList<MintedTokenBinder> MintedTokens { get; } = Array.Empty<MintedTokenBinder>();
 
-    public IRelayCommand ConnectCommand => Unavailable;
+    [RelayCommand]
+    private async Task ConnectAsync()
+    {
+        IsBusy = true;
+        IsConnected = false;
+        DeveloperAddress = string.Empty;
+        StatusMessage = "Connecting...";
+
+        try
+        {
+            if (!BigInteger.TryParse(ChainId, NumberStyles.None, CultureInfo.InvariantCulture,
+                    out var expectedChainId) || expectedChainId <= BigInteger.Zero)
+            {
+                StatusMessage = "Enter a positive chain ID.";
+                return;
+            }
+
+            var owner = new KeystoreOwnerSigner(KeystorePath, KeystorePassword);
+            IChainClient chain = new ChainClient(RpcUrl, expectedChainId, owner.Address);
+            var actualChainId = await chain.GetChainIdAsync();
+
+            if (actualChainId != expectedChainId)
+                throw new WrongChainException(
+                    $"Expected chain {expectedChainId}, but the RPC reports {actualChainId}.");
+
+            DeveloperAddress = owner.Address.Value;
+            IsConnected = true;
+            StatusMessage = $"Connected to chain {actualChainId}.";
+        }
+        catch (Exception ex) when (ex is SteleException or IOException or ArgumentException
+                                   or FormatException or JsonException)
+        {
+            StatusMessage = $"Connection failed: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     public IRelayCommand BrowseZipCommand => Unavailable;
     public IRelayCommand PackageAssetCommand => Unavailable;
     public IRelayCommand DeployCommand => Unavailable;
