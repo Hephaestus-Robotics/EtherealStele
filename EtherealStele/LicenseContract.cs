@@ -27,6 +27,28 @@ public sealed class LicenseContract : ILicenseContract
     }
 
     // Registers a product and waits for confirmation. 
+    /// <summary>Deploys a license contract with the transaction sender as its administrator.</summary>
+    public async Task<EthAddress> DeployAsync(string name, string symbol, string metadataBaseUri = "",
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
+        ArgumentNullException.ThrowIfNull(metadataBaseUri);
+        await _chain.EnsureExpectedChainAsync(cancellationToken);
+        var sender = _chain.RequireSender();
+        var deployment = new EtherealSteleLicenseDeployment
+        {
+            FromAddress = sender,
+            Admin = sender,
+            Name = name,
+            Symbol = symbol,
+            MetadataBaseURI = metadataBaseUri
+        };
+        var receipt = await SendAsync(cts => EtherealSteleLicenseService.DeployContractAndWaitForReceiptAsync(
+            _chain.Web3, deployment, cts), cancellationToken);
+        return new EthAddress(receipt.ContractAddress);
+    }
+
     public async Task<Hash32> RegisterProductAsync(EthAddress contract, ProductInfo product,
         CancellationToken cancellationToken = default)
     {

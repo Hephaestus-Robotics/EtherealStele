@@ -97,6 +97,9 @@ public sealed class KeystoreOwnerSigner : IOwnerSigner
     public EthAddress Address =>
         new(_key.GetPublicAddress());
 
+    internal Nethereum.Web3.Accounts.Account CreateTransactionAccount(BigInteger chainId) =>
+        new(_key, chainId);
+
     // Signs a mesage using the owner's private key and the specified chainID.
     public Signed<T> Sign<T>(
         T message,

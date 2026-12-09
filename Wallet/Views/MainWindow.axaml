@@ -129,7 +129,7 @@
                                 <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="mono" FontSize="11"
                                                      TextWrapping="Wrap" Text="{Binding DelegatePublicKey}"/>
                                 <Button Grid.Row="1" Grid.Column="2" Content="Copy" Margin="8,4,0,4"
-                                        Command="{Binding CopyDelegateKeyCommand}"/>
+                                        Click="CopyDelegateKey"/>
                             </Grid>
                         </StackPanel>
 
@@ -175,9 +175,9 @@
                                 Command="{Binding RenewAttestationsCommand}"
                                 ToolTip.Tip="Issues fresh 24-hour attestations signed by key D."/>
                         <Button Content="Import wrapped key…" Margin="0,0,8,0"
-                                Command="{Binding ImportWrappedKeyCommand}"/>
+                                Click="ImportWrappedKey" IsEnabled="{Binding !IsBusy}"/>
                         <Button Content="Export for Checker…"
-                                Command="{Binding ExportForCheckerCommand}"/>
+                                Click="ExportForChecker" IsEnabled="{Binding !IsBusy}"/>
                     </WrapPanel>
 
                     <ListBox ItemsSource="{Binding Licenses}">

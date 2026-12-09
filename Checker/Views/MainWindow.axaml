@@ -100,15 +100,21 @@
                     <TextBlock Grid.Column="0" Classes="label" Text="RPC"/>
                     <TextBox   Grid.Column="1" Text="{Binding RpcUrl}" Watermark="http://127.0.0.1:8545"/>
                     <TextBlock Grid.Column="2" Classes="label" Text="Chain ID" Margin="16,0,12,0"/>
-                    <TextBox   Grid.Column="3" Text="{Binding ChainId}" Watermark="31337"/>
+                    <TextBox   Grid.Column="3" Text="{Binding ChainId}" IsReadOnly="True"/>
                     <TextBlock Grid.Column="4" Classes="label" Text="Contract" Margin="16,0,12,0"/>
-                    <TextBox   Grid.Column="5" Text="{Binding ContractAddress}" Watermark="0x…"
+                    <TextBox   Grid.Column="5" Text="{Binding ContractAddress}" IsReadOnly="True" Watermark="0x…"
                                FontFamily="Cascadia Mono, Consolas, Menlo, monospace"/>
                     <TextBlock Grid.Column="6" Classes="label" Text="Token" Margin="16,0,12,0"/>
-                    <TextBox   Grid.Column="7" Text="{Binding TokenId}" Watermark="1"/>
+                    <TextBox   Grid.Column="7" Text="{Binding TokenId}" IsReadOnly="True"/>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto,220">
+                    <TextBlock Classes="label" Text="Delegate keystore"/>
+                    <TextBox Grid.Column="1" Margin="12,0" Text="{Binding DelegateKeystorePath}" Watermark="Wallet owner path plus .delegate"/>
+                    <TextBlock Grid.Column="2" Classes="label" Margin="0,0,12,0" Text="Password"/>
+                    <TextBox Grid.Column="3" Text="{Binding KeystorePassword}" PasswordChar="•"/>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Load from Wallet…" Command="{Binding LoadFromWalletCommand}"/>
+                    <Button Content="Load from Wallet…" Click="LoadFromWallet" IsEnabled="{Binding !IsBusy}"/>
                     <Button Content="Verify license" Classes="accent" Command="{Binding VerifyCommand}"/>
                     <TextBlock VerticalAlignment="Center" Opacity="0.7" Margin="8,0,0,0"
                                Text="{Binding LoadedFromText}"/>
@@ -163,17 +169,17 @@
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Classes="section" Text="Unlock asset"/>
                     <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"
-                               Text="Only available after the license verifies. The content key comes from Wallet; it is never typed in here."/>
+                               Text="Enter the keystore password to verify the license and save the decrypted ZIP."/>
                     <Grid Classes="form" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                         <TextBox Grid.Row="0" Text="{Binding ContainerPath}" IsReadOnly="True"
                                  Watermark="encrypted container"/>
                         <Button  Grid.Row="0" Grid.Column="1" Content="Browse…" Margin="8,4,0,4"
-                                 Command="{Binding BrowseContainerCommand}"/>
+                                 Click="BrowseContainer" IsEnabled="{Binding !IsBusy}"/>
                         <TextBox Grid.Row="1" Text="{Binding OutputFolder}" Watermark="output folder"/>
                         <Button  Grid.Row="2" Content="Decrypt" Classes="accent"
                                  Command="{Binding DecryptCommand}"/>
                     </Grid>
-                    <TextBlock Classes="section" Text="Extracted" Margin="0,16,0,8"/>
+                    <TextBlock Classes="section" Text="Saved ZIP files" Margin="0,16,0,8"/>
                 </StackPanel>
 
                 <ListBox ItemsSource="{Binding ExtractedFiles}"/>

@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Nethereum.Web3;
+using Nethereum.Web3.Accounts;
 
 namespace EtherealStele;
 
@@ -20,6 +21,11 @@ public sealed class ChainClient : IChainClient
         string rpcUrl,
         BigInteger expectedChainId,
         EthAddress? sender = null)
+        : this(rpcUrl, expectedChainId, sender, null)
+    {
+    }
+
+    private ChainClient(string rpcUrl, BigInteger expectedChainId, EthAddress? sender, Account? account)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rpcUrl);
 
@@ -35,9 +41,19 @@ public sealed class ChainClient : IChainClient
                 nameof(sender));
         }
 
-        Web3 = new Web3(rpcUrl);
+        Web3 = account is null ? new Web3(rpcUrl) : new Web3(account, rpcUrl);
         ExpectedChainId = expectedChainId;
         SenderAddress = sender?.Value;
+    }
+
+    /// <summary>Creates a client that signs transactions locally with an unlocked keystore.</summary>
+    public static ChainClient FromKeystore(string rpcUrl, BigInteger expectedChainId, KeystoreOwnerSigner signer)
+    {
+        ArgumentNullException.ThrowIfNull(signer);
+        if (expectedChainId.Sign <= 0 || expectedChainId.GetBitLength() > 256)
+            throw new ArgumentOutOfRangeException(nameof(expectedChainId));
+
+        return new ChainClient(rpcUrl, expectedChainId, signer.Address, signer.CreateTransactionAccount(expectedChainId));
     }
 
     // Returns the chainID this client is configured to use.

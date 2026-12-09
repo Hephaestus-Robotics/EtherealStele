@@ -320,8 +320,29 @@ Certificate templates use an SVG root with `xmlns="http://www.w3.org/2000/svg"`.
 - [x] `SteleClient.Create`
 - [x] End-to-end console demo: deploy → mint → bind → attest → verify → decrypt
 - [x] Resale demo: transfer the token and show verification fail with `NotOwner`
-- [ ] Integrate Minter, Wallet, and Checker; fix issues
-- [ ] Update this README with what was built
+- [x] Integrate Minter, Wallet, and Checker; fix issues
+- [x] Update this README with what was built
+
+### Desktop demo
+
+Start Anvil with `bash contracts/anvil.sh`. Launch Minter, Wallet, and Checker in separate terminals with `dotnet run --project Minter`, `dotnet run --project Wallet`, and `dotnet run --project Checker`. Use the same RPC URL and chain ID in all three.
+
+To mint a software license from Minter, start local Anvil and run `dotnet run --project Minter`. Connect with a developer keystore whose address has test ETH on that chain. Enter a product name and symbol, leave the kind set to `License`, and select **Deploy and register product**. Open **Mint**, enter the recipient's Ethereum address, and select **Mint** to see the token ID and transaction hash.
+
+Run `dotnet run --project Wallet` to create or unlock the recipient's keystore on the same chain. Use the owner address shown in Wallet as Minter's recipient. In Wallet, sign a delegation, then open **Licenses** and add the contract address and token ID from Minter. Select the license and choose **Bind selected to this computer**. Wallet signs one batch and issues an attestation for each selected license. Wallet saves the encrypted keys locally and keeps the current proofs in memory.
+
+Select one bound license and choose **Export for Checker** to save its signed proof as JSON. On the same device, run `dotnet run --project Checker`, select **Load from Wallet**, and open that JSON file. Point Checker at the local delegate keystore (the Wallet owner keystore path plus `.delegate`), enter the Wallet password, and select **Verify license**. The JSON contains signed proof data. The delegate private key stays in its encrypted keystore and signs a fresh challenge locally.
+
+For an **encrypted asset**:
+
+1. In Wallet, copy the owner address and delegate public key. These are the buyer details Minter needs.
+2. In Minter, choose **Asset**, browse to a ZIP, and select **Deploy and register product**. Minter writes an encrypted `.stele` bundle beside the original ZIP and registers the content-key hash on-chain. In **Mint**, enter the buyer's owner address and delegate public key. Minting displays the path of the buyer's `.wrapped-key` file. **Export last certificate** saves an SVG for the most recent mint.
+3. In Wallet, add the minted contract and token ID, select and bind the license, then choose **Import wrapped key**. Wallet checks the key against the on-chain commitment. Use **Export for Checker** to put the encrypted key envelope alongside the signed proofs in the JSON export.
+4. In Checker, load that proof, browse to the `.stele` bundle, enter an existing output folder and the delegate keystore password, then select **Decrypt**. Checker re-verifies ownership online and checks the bundle against the licensed product before saving a ZIP.
+
+For this proof of concept, hand the buyer the encrypted bundle and their wrapped-key file manually. Minter keeps the publisher's asset key in memory for the current connection. Wallet keeps the current bindings, attestations, and imported envelopes in memory. Checker saves a ZIP without extracting its contents or overwriting an existing output.
+
+With local Anvil running, `dotnet run --file contracts/check-desktop-flow.cs` exercises the desktop command handlers without opening the windows. The check mints an asset, exports an SVG, imports the wrapped key, recovers the original ZIP byte for byte, and confirms that tampering produces no output. Pass a different port after `--` if needed.
 
 ### Team work during the week
 

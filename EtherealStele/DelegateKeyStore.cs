@@ -30,7 +30,12 @@ public sealed class DelegateKeyStore : IDelegateKeyStore
 
     // Retrieves the existing delegate signer or creates and stores a new one
     // if one doesn't exist.
-    public ISteleSigner GetOrCreateSigner()
+    public ISteleSigner GetOrCreateSigner() => LoadSigner(create: true);
+
+    /// <summary>Unlocks the existing delegate key without creating a new identity.</summary>
+    public ISteleSigner OpenSigner() => LoadSigner(create: false);
+
+    private ISteleSigner LoadSigner(bool create)
     {
         if (_key is null)
         {
@@ -53,6 +58,9 @@ public sealed class DelegateKeyStore : IDelegateKeyStore
             }
             else
             {
+                if (!create)
+                    throw new FileNotFoundException("Delegate keystore was not found.", _path);
+
                 string? directory =
                     Path.GetDirectoryName(_path);
 

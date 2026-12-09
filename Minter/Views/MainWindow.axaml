@@ -92,7 +92,7 @@
                 <ScrollViewer>
                     <StackPanel Margin="16" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
 
-                        <StackPanel>
+                        <StackPanel IsEnabled="{Binding CanEditProduct}">
                             <TextBlock Classes="section" Text="Product"/>
                             <Grid Classes="form" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto">
                                 <TextBlock Grid.Row="0" Classes="label" Text="Name"/>
@@ -117,10 +117,9 @@
                                 <TextBlock Grid.Row="0" Classes="label" Text="Content zip"/>
                                 <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding ZipPath}" IsReadOnly="True"/>
                                 <Button    Grid.Row="0" Grid.Column="2" Content="Browse…" Margin="8,4,0,4"
-                                           Command="{Binding BrowseZipCommand}"/>
+                                           Click="BrowseZip" IsEnabled="{Binding !IsBusy}"/>
 
-                                <Button    Grid.Row="1" Grid.Column="1" Content="Generate key and package"
-                                           Command="{Binding PackageAssetCommand}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Deployment also encrypts the ZIP."/>
 
                                 <TextBlock Grid.Row="2" Classes="label" Text="Container"/>
                                 <SelectableTextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
@@ -137,13 +136,11 @@
                         <StackPanel>
                             <TextBlock Classes="section" Text="Deploy"/>
                             <Grid Classes="form" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto">
-                                <Button    Grid.Row="0" Grid.Column="1" Content="Deploy license contract"
+                                <Button    Grid.Row="0" Grid.Column="1" Content="Deploy and register product"
                                            Classes="accent" Command="{Binding DeployCommand}"/>
-                                <TextBlock Grid.Row="1" Classes="label" Text="Contract"
-                                           IsVisible="{Binding IsDeployed}"/>
+                                <TextBlock Grid.Row="1" Classes="label" Text="Contract"/>
                                 <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="mono"
-                                                     Text="{Binding ContractAddress}"
-                                                     IsVisible="{Binding IsDeployed}"/>
+                                                     Text="{Binding ContractAddress}"/>
                             </Grid>
                         </StackPanel>
 
@@ -173,6 +170,8 @@
                             <Button    Grid.Row="2" Grid.Column="1" Content="Mint" Classes="accent"
                                        Command="{Binding MintCommand}"/>
                         </Grid>
+                        <Button Content="Export last certificate…" Click="ExportCertificate"
+                                IsEnabled="{Binding CanExportCertificate}"/>
                     </StackPanel>
 
                     <TextBlock DockPanel.Dock="Top" Classes="section" Text="Minted" Margin="0,20,0,8"/>
